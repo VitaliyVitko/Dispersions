@@ -1,7 +1,27 @@
+import re as _re
+
 from sympy import *
 import numpy as np
 from matplotlib import pyplot as plt
 from tqdm import tqdm
+
+
+def _safe_filename(name: str) -> str:
+    """Sanitize *name* so it can only be a plain filename component.
+
+    Strips any directory separators and characters that are problematic on
+    common filesystems so that the caller cannot write outside the current
+    working directory.
+    """
+    name = str(name)
+    # keep only alphanumerics, hyphens, underscores, and dots
+    name = _re.sub(r"[^A-Za-z0-9._-]", "_", name)
+    # collapse consecutive underscores / dots
+    name = _re.sub(r"[_.]{2,}", "_", name)
+    # never allow an empty or dot-only result
+    if not name or name.strip(".") == "":
+        name = "unnamed"
+    return name
 
 
 class Dispersion:
@@ -38,7 +58,7 @@ class Dispersion:
                 solved_root = Dispersion.fr(self.subs(k, wavenumber_massive[p]).subs(parameters).subs(paramb), variable, r0);
                 result_massive.append([wavenumber_massive[p], solved_root])
                 dc.append(solved_root / (2 * pi).evalf())
-                np.savetxt('disp_' + str(name) + '.csv', result_massive, delimiter=" ,");  # save results for ORIGIN PRO
+                np.savetxt('disp_' + _safe_filename(name) + '.csv', result_massive, delimiter=" ,");  # save results for ORIGIN PRO
         return dc
 
 
